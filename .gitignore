@@ -1,4 +1,5 @@
 /.vscode/
 /.idea/
 /bazel-*
+**/input.txt
 MODULE.bazel.lock
