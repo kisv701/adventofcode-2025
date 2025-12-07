@@ -3,8 +3,9 @@
 #include <string>
 #include <vector>
 
-struct ProductIdRange
+class ProductIdRange
 {
+public:
     std::uint64_t start;
     std::uint64_t end;
     ProductIdRange(std::string const &range_str)
@@ -80,7 +81,49 @@ void part1(std::vector<ProductIdRange> const &input)
             }
         }
     }
-    std::cout << "Sum of bad IDs: " << sum_bad_ids << std::endl;
+    std::cout << "[Part 1] Sum of bad IDs: " << sum_bad_ids << std::endl;
+}
+
+bool is_valid_id(std::uint64_t id)
+{
+    std::string id_str = std::to_string(id);
+    // Start by checking if repeating 1 character works, then 2 characters, etc.
+    for (std::size_t substring_length = 1; substring_length <= id_str.size() / 2; ++substring_length)
+    {
+        std::string query_string = id_str.substr(0, substring_length);
+
+        for (std::size_t pos = substring_length; pos + substring_length <= id_str.size(); pos += substring_length)
+        {
+            std::string current_substring = id_str.substr(pos, substring_length);
+            if (current_substring != query_string)
+            {
+                // Mismatch found, stop checking this substring length
+                break;
+            }
+
+            if (pos + substring_length == id_str.size())
+            {
+                // Reached the end with repeating substrings
+                return false;
+            }
+        }
+    }
+    return true;
+}
+void part2(std::vector<ProductIdRange> const &input)
+{
+    std::uint64_t sum_invalid_ids = 0;
+    for (ProductIdRange const &range : input)
+    {
+        for (std::uint64_t id = range.start; id <= range.end; ++id)
+        {
+            if (!is_valid_id(id))
+            {
+                sum_invalid_ids += id;
+            }
+        }
+    }
+    std::cout << "[Part 2] Sum of invalid IDs: " << sum_invalid_ids << std::endl;
 }
 
 int main()
@@ -88,5 +131,6 @@ int main()
     std::vector<ProductIdRange> input = read_input_lines("day2/input.txt");
     // std::vector<ProductIdRange> input = sample_input();
     part1(input);
+    part2(input);
     return 0;
 }
